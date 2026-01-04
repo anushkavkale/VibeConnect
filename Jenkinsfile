@@ -2,7 +2,7 @@ pipeline {
     agent any
     
     environment {
-        DOCKER_REGISTRY = 'your-registry.com'
+        DOCKER_REGISTRY = 'docker.io/your-dockerhub-username'
         DOCKER_IMAGE = 'django-chat-app'
         DOCKER_TAG = "${env.BUILD_NUMBER}"
         PYTHON_VERSION = '3.11'
