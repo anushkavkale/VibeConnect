@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personality Tests - Find Your Perfect Chat Room</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        .test-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .test-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .test-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-list li {
+            padding: 0.5rem 0;
+        }
+        .feature-list li:before {
+            content: "✓";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'chat-index' %}">
+                <i class="fas fa-comments"></i> ChatHub
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url 'chat-index' %}">Home</a>
+                {% if user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'my_personality_profile' %}">My Profile</a>
+                    <a class="nav-link" href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a class="nav-link" href="{% url 'login' %}">Login</a>
+                    <a class="nav-link" href="{% url 'signup' %}">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <div class="container">
+            <h1 class="display-4 mb-4">Discover Your Perfect Chat Room</h1>
+            <p class="lead mb-4">Take our personality test to find chat rooms that match your unique personality and communication style</p>
+            <a href="{% url 'quick_personality_test' %}" class="btn btn-light btn-lg">
+                <i class="fas fa-play-circle"></i> Start Quick Test
+            </a>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center mb-5">
+                <h2>Choose Your Personality Test</h2>
+                <p class="text-muted">Select a test that best fits your time and preference</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Quick Test -->
+            <div class="col-md-6 mb-4">
+                <div class="card test-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="test-icon text-primary">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h3 class="card-title">Quick Personality Test</h3>
+                        <p class="card-text">5 questions • 2 minutes</p>
+                        <p class="text-muted">Get instant recommendations based on the Big Five personality traits</p>
+                        <ul class="feature-list text-start">
+                            <li>Fast and accurate results</li>
+                            <li>Based on scientific research</li>
+                            <li>Immediate room recommendations</li>
+                            <li>No login required for preview</li>
+                        </ul>
+                        <a href="{% url 'quick_personality_test' %}" class="btn btn-primary mt-3">
+                            Take Quick Test
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Tests -->
+            {% for test in tests %}
+            <div class="col-md-6 mb-4">
+                <div class="card test-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="test-icon text-success">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3 class="card-title">{{ test.name }}</h3>
+                        <p class="card-text">{{ test.questions.count }} questions • 5-10 minutes</p>
+                        <p class="text-muted">{{ test.description|truncatewords:20 }}</p>
+                        <ul class="feature-list text-start">
+                            <li>Comprehensive personality analysis</li>
+                            <li>Detailed trait breakdown</li>
+                            <li>Personalized room matching</li>
+                            <li>Save your profile for future</li>
+                        </ul>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'detailed_personality_test' test.id %}" class="btn btn-success mt-3">
+                                Take This Test
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="btn btn-outline-success mt-3">
+                                Login to Take Test
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Features Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="text-center mb-4">How It Works</h3>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-user-circle fa-3x text-primary"></i>
+                </div>
+                <h5>1. Take Personality Test</h5>
+                <p class="text-muted">Answer questions about your preferences and communication style</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-chart-pie fa-3x text-success"></i>
+                </div>
+                <h5>2. Get Your Profile</h5>
+                <p class="text-muted">Receive detailed analysis of your personality traits</p>
+            </div>
+            <div class="col-md-4 text-center mb-4">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-door-open fa-3x text-warning"></i>
+                </div>
+                <h5>3. Join Perfect Rooms</h5>
+                <p class="text-muted">Get matched with chat rooms that suit your personality</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2024 ChatHub. Find your perfect conversation space.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

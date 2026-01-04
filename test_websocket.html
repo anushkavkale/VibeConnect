@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebSocket Test</title>
+</head>
+<body>
+    <h1>WebSocket Connection Test</h1>
+    <div id="status">Connecting...</div>
+    <div id="messages"></div>
+    
+    <script>
+        const wsUrl = "ws://127.0.0.1:8002/ws/chat/test_room/";
+        console.log("Attempting to connect to:", wsUrl);
+        
+        const ws = new WebSocket(wsUrl);
+        
+        ws.onopen = function(event) {
+            console.log("WebSocket connected:", event);
+            document.getElementById("status").textContent = "Connected!";
+            document.getElementById("status").style.color = "green";
+        };
+        
+        ws.onerror = function(error) {
+            console.error("WebSocket error:", error);
+            document.getElementById("status").textContent = "Error: " + error;
+            document.getElementById("status").style.color = "red";
+        };
+        
+        ws.onclose = function(event) {
+            console.log("WebSocket closed:", event);
+            document.getElementById("status").textContent = "Closed: " + event.code + " " + event.reason;
+            document.getElementById("status").style.color = "orange";
+        };
+        
+        ws.onmessage = function(event) {
+            console.log("WebSocket message:", event.data);
+            const messages = document.getElementById("messages");
+            messages.innerHTML += "<p>" + event.data + "</p>";
+        };
+    </script>
+</body>
+</html>

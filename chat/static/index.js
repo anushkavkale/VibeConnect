@@ -10,14 +10,18 @@ document.querySelector("#roomInput").onkeyup = function(e) {
     }
 };
 
-// redirect to '/room/<roomInput>/'
+// redirect to '/<roomInput>/'
 document.querySelector("#roomConnect").onclick = function() {
     let roomName = document.querySelector("#roomInput").value;
+    console.log("Joining room:", roomName);
+    console.log("Redirecting to:", "chat/" + roomName + "/");
     window.location.pathname = "chat/" + roomName + "/";
 }
 
-// redirect to '/room/<roomSelect>/'
+// redirect to '/<roomSelect>/'
 document.querySelector("#roomSelect").onchange = function() {
     let roomName = document.querySelector("#roomSelect").value.split(" (")[0];
+    console.log("Selected room:", roomName);
+    console.log("Redirecting to:", "chat/" + roomName + "/");
     window.location.pathname = "chat/" + roomName + "/";
 }

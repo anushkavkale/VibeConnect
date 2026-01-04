@@ -1,0 +1,131 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Room - {{ room.name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .simple-chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .message-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .message-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .send-btn {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .send-btn:hover {
+            background: #0056b3;
+        }
+        .refresh-btn {
+            padding: 8px 15px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .refresh-btn:hover {
+            background: #1e7e34;
+        }
+        .status-info {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container fade-in">
+            <header class="header">
+                <div class="room-info">
+                    <h1><i class="fas fa-comments"></i> Simple Chat Room</h1>
+                    <div class="room-badge">#{{ room.name }}</div>
+                </div>
+                <p>HTTP-based chat (refresh for new messages)</p>
+            </header>
+            
+            <div class="simple-chat-container">
+                <div class="status-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Simple Chat Mode:</strong> Messages appear after page refresh. 
+                    <button class="refresh-btn" onclick="location.reload()">
+                        <i class="fas fa-sync"></i> Refresh Messages
+                    </button>
+                </div>
+                
+                <div class="chat-messages" id="chatLog">
+                    {% for message in messages %}
+                        <div class="message">
+                            <div class="message-header">
+                                <div class="message-author">{{ message.user.username }}</div>
+                                <div class="message-time">{{ message.timestamp|date:"H:i:s" }}</div>
+                            </div>
+                            <div class="message-content">{{ message.content }}</div>
+                        </div>
+                    {% empty %}
+                        <div class="form-help" style="margin-top: 1rem;">
+                            <i class="fas fa-info-circle"></i>
+                            This is a simple HTTP-based chat room. For full features, use the WebSocket version.
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <a href="/chat/{{ room_name }}/" class="btn btn-primary" style="width: 100%;">
+                                <i class="fas fa-sync"></i> Switch to WebSocket Room (Full Features)
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <form method="post" action="{% url 'send-message' room_name=room.name %}" class="message-form">
+                    {% csrf_token %}
+                    <input 
+                        type="text" 
+                        name="message" 
+                        class="message-input" 
+                        id="messageInput"
+                        placeholder="Type your message and press Enter..."
+                        required
+                        autofocus
+                    >
+                    <button type="submit" class="send-btn">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </form>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <small>
+                        <i class="fas fa-users"></i> 
+                        Online: {{ online_users|length }} users
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'room_fallback.js' %}"></script>
+</body>
+</html>

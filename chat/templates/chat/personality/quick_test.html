@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Personality Test</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .test-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 50px auto;
+            max-width: 800px;
+            padding: 40px;
+        }
+        .progress-bar-container {
+            margin-bottom: 30px;
+        }
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .form-check {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        .form-check:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+        }
+        .form-check-input:checked + .form-check-label {
+            color: #667eea;
+            font-weight: 500;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        .test-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .test-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .test-header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="test-container">
+            <div class="test-header">
+                <h1><i class="fas fa-brain"></i> Quick Personality Test</h1>
+                <p>Answer 5 simple questions to discover your perfect chat rooms</p>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Progress</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                    <div class="progress-bar" id="progress-bar" role="progressbar" style="width: 0%; background: linear-gradient(90deg, #667eea, #764ba2);"></div>
+                </div>
+            </div>
+
+            <form method="post" id="personality-form">
+                {% csrf_token %}
+                
+                <!-- Question 1 -->
+                <div class="question-card">
+                    <h5 class="mb-3"><i class="fas fa-users"></i> Question 1 of 5</h5>
+                    <p class="lead mb-4">{{ form.q1.label }}</p>
+                    <div class="form-check-container">
+                        {% for choice in form.q1 %}
+                        <div class="form-check">
+                            {{ choice.tag }}
+                            {{ choice.choice_label }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question-card">
+                    <h5 class="mb-3"><i class="fas fa-lightbulb"></i> Question 2 of 5</h5>
+                    <p class="lead mb-4">{{ form.q2.label }}</p>
+                    <div class="form-check-container">
+                        {% for choice in form.q2 %}
+                        <div class="form-check">
+                            {{ choice.tag }}
+                            {{ choice.choice_label }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question-card">
+                    <h5 class="mb-3"><i class="fas fa-tasks"></i> Question 3 of 5</h5>
+                    <p class="lead mb-4">{{ form.q3.label }}</p>
+                    <div class="form-check-container">
+                        {% for choice in form.q3 %}
+                        <div class="form-check">
+                            {{ choice.tag }}
+                            {{ choice.choice_label }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question-card">
+                    <h5 class="mb-3"><i class="fas fa-heart"></i> Question 4 of 5</h5>
+                    <p class="lead mb-4">{{ form.q4.label }}</p>
+                    <div class="form-check-container">
+                        {% for choice in form.q4 %}
+                        <div class="form-check">
+                            {{ choice.tag }}
+                            {{ choice.choice_label }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question-card">
+                    <h5 class="mb-3"><i class="fas fa-brain"></i> Question 5 of 5</h5>
+                    <p class="lead mb-4">{{ form.q5.label }}</p>
+                    <div class="form-check-container">
+                        {% for choice in form.q5 %}
+                        <div class="form-check">
+                            {{ choice.tag }}
+                            {{ choice.choice_label }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-submit btn-lg">
+                        <i class="fas fa-magic"></i> Discover My Personality
+                    </button>
+                    <p class="text-muted mt-3">
+                        <i class="fas fa-lock"></i> Your answers are private and only used to find compatible chat rooms
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('personality-form');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const radioButtons = form.querySelectorAll('input[type="radio"]');
+            
+            function updateProgress() {
+                const totalQuestions = 5;
+                const answeredQuestions = form.querySelectorAll('input[type="radio"]:checked').length;
+                const progress = (answeredQuestions / totalQuestions) * 100;
+                
+                progressBar.style.width = progress + '%';
+                progressText.textContent = Math.round(progress) + '%';
+            }
+            
+            radioButtons.forEach(radio => {
+                radio.addEventListener('change', updateProgress);
+            });
+            
+            // Initial progress update
+            updateProgress();
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

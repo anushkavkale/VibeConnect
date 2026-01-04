@@ -1,0 +1,235 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Chat Room - {{ room.name }}</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'styles.css' %}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    </head>
+    <body>
+        <div class="container">
+            <div class="main-container fade-in">
+                <header class="header">
+                    <div class="room-info">
+                        <h1><i class="fas fa-comments"></i> Chat Room</h1>
+                        <div class="room-badge">#{{ room.name }}</div>
+                    </div>
+                    <p>Real-time conversation with {{ room.name }}</p>
+                </header>
+                
+                <div class="chat-container">
+                    <div class="chat-main">
+                        <div class="chat-header">
+                            <div class="room-info">
+                                <i class="fas fa-hashtag"></i>
+                                <span>{{ room.name }}</span>
+                                <span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-left: 8px;">WebSocket Room</span>
+                            </div>
+                            <div class="header-controls">
+                                <button class="theme-toggle-btn" id="themeToggleBtn" title="Toggle theme">
+                                    <i class="fas fa-moon" id="themeIcon"></i>
+                                </button>
+                                <div class="connection-status" id="connectionStatus">
+                                    <i class="fas fa-circle text-success"></i>
+                                    <span>Connected</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-messages" id="chatLog">
+                            <div class="system-message">
+                                <i class="fas fa-info-circle"></i>
+                                Welcome to room #{{ room.name }}! Start chatting...
+                            </div>
+                            <button class="scroll-to-bottom" id="scrollToBottom" title="Scroll to latest messages">
+                                <i class="fas fa-chevron-down"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="chat-input-container">
+                            <div class="whatsapp-input-container">
+                                <button class="whatsapp-attach-btn" id="fileButton" type="button" title="Attach file (Image/PDF)">
+                                    <i class="fas fa-paperclip" style="font-size: 1.25rem;"></i>
+                                </button>
+                                <button class="whatsapp-screen-btn" id="screenShareBtn" type="button" title="Share Screen">
+                                    <i class="fas fa-desktop" style="font-size: 1.25rem;"></i>
+                                </button>
+                                <button class="whatsapp-voice-btn" id="voiceRecordBtn" type="button" title="Record Voice Message">
+                                    <i class="fas fa-microphone" style="font-size: 1.25rem;"></i>
+                                </button>
+                                <input 
+                                    type="file" 
+                                    id="fileInput" 
+                                    accept="image/*,.pdf" 
+                                    style="display: none;"
+                                >
+                                <input 
+                                    type="text" 
+                                    class="whatsapp-input" 
+                                    id="chatMessageInput" 
+                                    placeholder="Type a message..."
+                                    autocomplete="off"
+                                >
+                                <button class="whatsapp-send-btn" id="chatMessageSend" type="button">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                            <!-- <div class="form-help" style="margin-top: 0.5rem;">
+                                <i class="fas fa-lightbulb"></i>
+                            </div> -->
+                            <!-- <div style="margin-top: 0.5rem;">
+                                <button class="btn btn-secondary" onclick="switchToPublicChat()" style="width: 100%; font-size: 0.875rem;">
+                                    <i class="fas fa-users"></i> Switch to Public Chat
+                                </button>
+                            </div> -->
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar">
+                        <div class="sidebar-title">
+                            <i class="fas fa-users"></i>
+                            Online Users
+                            <span class="online-count" id="onlineCount">0</span>
+                        </div>
+                        <div class="users-list" id="onlineUsersSelector">
+                            <!-- Users will be dynamically added here -->
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick="simulateNewUser()" style="width: 100%; margin-bottom: 0.5rem;">
+                                <i class="fas fa-user-plus"></i> Simulate New User
+                            </button>
+                            <button class="btn btn-secondary" onclick="refreshUserList()" style="width: 100%;">
+                                <i class="fas fa-sync"></i> Refresh Users
+                            </button>
+                        </div>
+                        <div class="form-help" style="margin-top: 1rem;">
+                            <i class="fas fa-user-secret"></i>
+                            Click a user to send a private message
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {{ room.name|json_script:"roomName" }}
+        
+        <!-- Call Modal -->
+        <div class="call-modal" id="callModal">
+            <div class="call-container">
+                <div class="call-header">
+                    <h3 id="callTitle">Voice Call</h3>
+                    <div class="call-status" id="callStatus">Connecting...</div>
+                </div>
+                
+                <div class="call-video-container" id="callVideoContainer">
+                    <div class="call-video">
+                        <video id="localVideo" autoplay muted playsinline style="display: none;"></video>
+                        <div class="call-video-placeholder" id="localVideoPlaceholder">
+                            <i class="fas fa-user"></i> You
+                        </div>
+                    </div>
+                    <div class="call-video">
+                        <video id="remoteVideo" autoplay playsinline style="display: none;"></video>
+                        <div class="call-video-placeholder" id="remoteVideoPlaceholder">
+                            <i class="fas fa-user"></i> <span id="remoteUserName">User</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Screen Sharing Container -->
+                <div class="screen-share-container" id="screenShareContainer" style="display: none;">
+                    <div class="screen-share-header">
+                        <h4><i class="fas fa-desktop"></i> Screen Sharing</h4>
+                        <button class="screen-share-close" onclick="toggleScreenShare()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="screen-share-video">
+                        <video id="screenShareVideo" autoplay playsinline></video>
+                    </div>
+                    <div class="screen-share-info">
+                        <span id="screenShareStatus">Sharing screen...</span>
+                    </div>
+                </div>
+                
+                <!-- Voice Message Container -->
+                <div class="voice-message-container" id="voiceMessageContainer" style="display: none;">
+                    <div class="voice-message-header">
+                        <h4><i class="fas fa-microphone"></i> Voice Message</h4>
+                        <button class="voice-message-close" onclick="cancelVoiceRecording()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="voice-message-content">
+                        <div class="voice-waveform" id="voiceWaveform">
+                            <canvas id="waveformCanvas" width="300" height="100"></canvas>
+                        </div>
+                        <div class="voice-timer" id="voiceTimer">00:00</div>
+                        <div class="voice-controls">
+                            <button class="voice-btn" id="voicePauseBtn" onclick="pauseVoiceRecording()" style="display: none;">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button class="voice-btn" id="voiceSendBtn" onclick="sendVoiceMessage()" style="display: none;">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="call-controls">
+                    <button class="call-control-btn mute" id="muteBtn" onclick="toggleMute()">
+                        <i class="fas fa-microphone"></i>
+                        <span>Mute</span>
+                    </button>
+                    <button class="call-control-btn" id="videoBtn" onclick="toggleVideo()" style="display: none;">
+                        <i class="fas fa-video"></i>
+                        <span>Video</span>
+                    </button>
+                    <button class="call-control-btn screen-share" id="screenShareBtn" onclick="toggleScreenShare()">
+                        <i class="fas fa-desktop"></i>
+                        <span>Share Screen</span>
+                    </button>
+                    <button class="call-control-btn end-call" onclick="endCall()">
+                        <i class="fas fa-phone-slash"></i>
+                        <span>End Call</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            console.log("=== ROOM TEMPLATE LOADED ===");
+            console.log("Room name from template: {{ room.name }}");
+        </script>
+        <script src="{% static 'room.js' %}?v=4"></script>
+        
+        <!-- Scroll to top button -->
+        <button class="scroll-to-top" id="scrollToTop" onclick="scrollToTop()">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        
+        <script>
+            // Show/hide scroll to top button based on scroll position
+            window.addEventListener('scroll', function() {
+                const scrollButton = document.getElementById('scrollToTop');
+                if (window.pageYOffset > 300) {
+                    scrollButton.classList.add('visible');
+                } else {
+                    scrollButton.classList.remove('visible');
+                }
+            });
+            
+            // Scroll to top function
+            function scrollToTop() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            }
+        </script>
+    </body>
+</html>

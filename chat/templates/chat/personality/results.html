@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Personality Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .results-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 30px auto;
+            max-width: 1000px;
+            padding: 40px;
+        }
+        .personality-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .personality-type {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .trait-score {
+            margin-bottom: 25px;
+        }
+        .trait-label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .progress {
+            height: 12px;
+            border-radius: 6px;
+        }
+        .room-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .room-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+        .room-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        .trait-extraversion { background: linear-gradient(90deg, #FF6B6B, #FF8E53); }
+        .trait-agreeableness { background: linear-gradient(90deg, #4ECDC4, #44A08D); }
+        .trait-conscientiousness { background: linear-gradient(90deg, #45B7D1, #2196F3); }
+        .trait-neuroticism { background: linear-gradient(90deg, #FFA07A, #FF6347); }
+        .trait-openness { background: linear-gradient(90deg, #98D8C8, #6DC0A8); }
+        .btn-join {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .btn-join:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        .results-animation {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="results-container results-animation">
+            <div class="personality-header">
+                <div class="mb-3">
+                    <i class="fas fa-brain fa-4x text-primary"></i>
+                </div>
+                <h1 class="personality-type">{{ personality_type }}</h1>
+                <p class="lead text-muted">Your unique personality profile has been analyzed!</p>
+            </div>
+
+            <!-- Personality Scores -->
+            <div class="row mb-5">
+                <div class="col-lg-6">
+                    <h3 class="mb-4"><i class="fas fa-chart-bar"></i> Your Personality Traits</h3>
+                    
+                    <div class="trait-score">
+                        <div class="trait-label">
+                            <span><i class="fas fa-users"></i> Extraversion</span>
+                            <span>{{ scores.extraversion|floatformat:0 }}%</span>
+                        </div>
+                        <div class="progress trait-extraversion">
+                            <div class="progress-bar" style="width: {{ scores.extraversion }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="trait-score">
+                        <div class="trait-label">
+                            <span><i class="fas fa-heart"></i> Agreeableness</span>
+                            <span>{{ scores.agreeableness|floatformat:0 }}%</span>
+                        </div>
+                        <div class="progress trait-agreeableness">
+                            <div class="progress-bar" style="width: {{ scores.agreeableness }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="trait-score">
+                        <div class="trait-label">
+                            <span><i class="fas fa-tasks"></i> Conscientiousness</span>
+                            <span>{{ scores.conscientiousness|floatformat:0 }}%</span>
+                        </div>
+                        <div class="progress trait-conscientiousness">
+                            <div class="progress-bar" style="width: {{ scores.conscientiousness }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="trait-score">
+                        <div class="trait-label">
+                            <span><i class="fas fa-brain"></i> Neuroticism</span>
+                            <span>{{ scores.neuroticism|floatformat:0 }}%</span>
+                        </div>
+                        <div class="progress trait-neuroticism">
+                            <div class="progress-bar" style="width: {{ scores.neuroticism }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="trait-score">
+                        <div class="trait-label">
+                            <span><i class="fas fa-lightbulb"></i> Openness</span>
+                            <span>{{ scores.openness|floatformat:0 }}%</span>
+                        </div>
+                        <div class="progress trait-openness">
+                            <div class="progress-bar" style="width: {{ scores.openness }}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <h3 class="mb-4"><i class="fas fa-info-circle"></i> What This Means</h3>
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-star"></i> Your Personality Type: {{ personality_type }}</h5>
+                        <p class="mb-0">
+                            {% if 'Social' in personality_type %}
+                                You thrive in social environments and enjoy connecting with others. You're likely energized by interactions and make friends easily.
+                            {% elif 'Creative' in personality_type %}
+                                You have a rich imagination and love exploring new ideas. You're probably drawn to artistic pursuits and innovative thinking.
+                            {% elif 'Reliable' in personality_type %}
+                                You're dependable, organized, and take your commitments seriously. Others see you as someone they can count on.
+                            {% elif 'Anxious' in personality_type %}
+                                You may experience stress more intensely but this also makes you thoughtful and considerate of others' feelings.
+                            {% else %}
+                                You have a unique blend of traits that makes you adaptable and interesting to be around.
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6><i class="fas fa-lightbulb"></i> Best Communication Style:</h6>
+                            <p class="mb-2">
+                                {% if scores.extraversion > 60 %}
+                                    <strong>Expressive and enthusiastic</strong> - You enjoy lively discussions and group activities.
+                                {% else %}
+                                    <strong>Thoughtful and measured</strong> - You prefer deeper conversations and smaller groups.
+                                {% endif %}
+                            </p>
+                            <p class="mb-0">
+                                {% if scores.openness > 60 %}
+                                    <strong>Open to new ideas</strong> - You love exploring different perspectives and topics.
+                                {% else %}
+                                    <strong>Preference for familiarity</strong> - You enjoy discussing topics you know well.
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommended Rooms -->
+            <div class="row">
+                <div class="col-12">
+                    <h3 class="mb-4 text-center">
+                        <i class="fas fa-door-open"></i> Recommended Chat Rooms For You
+                    </h3>
+                    <p class="text-center text-muted mb-4">Based on your personality, we think you'll enjoy these rooms:</p>
+                </div>
+                
+                {% for room in recommended_rooms %}
+                <div class="col-md-4">
+                    <div class="card room-card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="room-icon text-primary">
+                                {% if 'social' in room.name.lower %}
+                                    <i class="fas fa-users"></i>
+                                {% elif 'creative' in room.name.lower %}
+                                    <i class="fas fa-palette"></i>
+                                {% elif 'professional' in room.name.lower %}
+                                    <i class="fas fa-briefcase"></i>
+                                {% elif 'support' in room.name.lower %}
+                                    <i class="fas fa-hands-helping"></i>
+                                {% elif 'learning' in room.name.lower %}
+                                    <i class="fas fa-graduation-cap"></i>
+                                {% elif 'gaming' in room.name.lower %}
+                                    <i class="fas fa-gamepad"></i>
+                                {% else %}
+                                    <i class="fas fa-comments"></i>
+                                {% endif %}
+                            </div>
+                            <h5 class="card-title">{{ room.name }}</h5>
+                            <p class="card-text text-muted">
+                                {% if 'social' in room.name.lower %}
+                                    Perfect for social butterflies who love meeting new people
+                                {% elif 'creative' in room.name.lower %}
+                                    Great for creative minds and artistic discussions
+                                {% elif 'professional' in room.name.lower %}
+                                    Ideal for professional networking and career discussions
+                                {% elif 'support' in room.name.lower %}
+                                    A supportive community for sharing and helping others
+                                {% elif 'learning' in room.name.lower %}
+                                    Perfect for knowledge sharing and learning together
+                                {% elif 'gaming' in room.name.lower %}
+                                    Great for gamers and entertainment discussions
+                                {% else %}
+                                    A welcoming space for great conversations
+                                {% endif %}
+                            </p>
+                            <p class="text-muted small">
+                                <i class="fas fa-users"></i> {{ room.get_online_count }} online
+                            </p>
+                            <a href="{% url 'join_recommended_room' room.id %}" class="btn btn-primary btn-join">
+                                <i class="fas fa-sign-in-alt"></i> Join Room
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="text-center mt-5">
+                <div class="btn-group" role="group">
+                    <a href="{% url 'my_personality_profile' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-user"></i> View Full Profile
+                    </a>
+                    <a href="{% url 'chat-index' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home"></i> Browse All Rooms
+                    </a>
+                    <button onclick="window.print()" class="btn btn-outline-info">
+                        <i class="fas fa-print"></i> Save Results
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

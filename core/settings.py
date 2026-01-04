@@ -25,7 +25,33 @@ SECRET_KEY = 'django-insecure-94=1j=n6rby0fglmw_%@#_n8oe65+q=flh8hd%lf8!qm%4cjhz
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+
+# CSRF trusted origins for browser preview proxy
+CSRF_TRUSTED_ORIGINS = [
+    'http://127.0.0.1:8001',
+    'http://127.0.0.1:51985',  # Browser preview proxy
+    'http://127.0.0.1:55732',  # Browser preview proxy
+    'http://127.0.0.1:55917',  # Browser preview proxy
+    'http://127.0.0.1:64553',  # Browser preview proxy
+    'http://127.0.0.1:49882',  # Browser preview proxy - CURRENT
+    'http://localhost:8001',
+    'http://localhost:51985',
+    'http://localhost:55732',
+    'http://localhost:55917',
+    'http://localhost:64553',
+    'http://localhost:49882',  # Browser preview proxy - CURRENT
+]
+
+# Additional CSRF settings for development
+CSRF_COOKIE_SECURE = False
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = 'Lax'
+
+# Session cookie settings
+SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
 
 
 # Application definition
@@ -115,21 +141,23 @@ USE_I18N = True
 USE_TZ = True
 
 
+# Authentication Redirect Settings
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'chat-index'
+LOGOUT_REDIRECT_URL = 'login'
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [
+    BASE_DIR / 'chat' / 'static',
+]
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/4.0/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
+# Channels settings (using in-memory layer for development)
 CHANNEL_LAYERS = {
     'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
-        'CONFIG': {
-            "hosts": [('127.0.0.1', 6379)],
-        },
+        'BACKEND': 'channels.layers.InMemoryChannelLayer'
     },
 }
