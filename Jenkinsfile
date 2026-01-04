@@ -2,16 +2,17 @@ pipeline {
     agent any
     
     environment {
-        DOCKER_REGISTRY = 'your-registry.com'
+        DOCKER_REGISTRY = 'docker.io/your-dockerhub-username'
         DOCKER_IMAGE = 'django-chat-app'
         DOCKER_TAG = "${env.BUILD_NUMBER}"
         PYTHON_VERSION = '3.11'
         NODE_VERSION = '18'
         DJANGO_SETTINGS_MODULE = 'core.settings'
-        SECRET_KEY = credentials('django-secret-key')
-        DB_HOST = credentials('db-host')
-        DB_USER = credentials('db-user')
-        DB_PASSWORD = credentials('db-password')
+        // Temporary hardcoded values - replace with credentials in production
+        SECRET_KEY = 'your-temp-secret-key-here'
+        DB_HOST = 'localhost'
+        DB_USER = 'your-db-user'
+        DB_PASSWORD = 'your-db-password'
     }
     
     options {
